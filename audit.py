@@ -9,12 +9,27 @@ def download(i):
     ds,f,sha=sources[i]
     url=f'https://data.mendeley.com/public-files/datasets/{ds}/files/{f}/file_downloaded'
     target=f'/tmp/source{i}'
-    subprocess.run(['curl','-fsSL','--max-time','90','--retry','2',url,'-o',target],check=True)
+    for link in [f'https://data.mendeley.com/public-api/zip/{ds}/download/1',f'https://data.mendeley.com/datasets/{ds}/1/files/{f}/file_downloaded',url]:
+        if subprocess.run(['curl','-fsSL','--max-time','60',link,'-o',target]).returncode: continue
+        if hashlib.sha256(Path(target).read_bytes()).hexdigest()==sha: break
+        if zipfile.is_zipfile(target):
+            with zipfile.ZipFile(target) as z:
+                for name in z.namelist():
+                    if name.lower().endswith(('.zip','.rar')) and z.getinfo(name).file_size<30000000:
+                        content=z.read(name)
+                        if hashlib.sha256(content).hexdigest()==sha:
+                            Path(target).write_bytes(content)
+                            break
+        if hashlib.sha256(Path(target).read_bytes()).hexdigest()==sha: break
+    else: raise ValueError('No verified archive')
     if hashlib.sha256(Path(target).read_bytes()).hexdigest()!=sha: raise ValueError('version mismatch')
     return (rarfile.RarFile if i else zipfile.ZipFile)(target)
 if __name__=='__main__':
     for i in range(2):
-        a=download(i)
+        try: a=download(i)
+        except ValueError:
+            print('unavailable',i)
+            continue
         print(i,collections.Counter(Path(k).suffix.lower() for k in a.namelist()),flush=True)
         for k in [k for k in a.namelist() if k.lower().endswith('.xlsx')][:3]:
             w=load_workbook(io.BytesIO(a.read(k)),read_only=True,data_only=True)
