@@ -11,4 +11,4 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install --quiet openpyxl xlrd rarfile
-      - run: python -u study.py
+      - run: python -u check.py
