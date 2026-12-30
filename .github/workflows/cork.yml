@@ -11,4 +11,4 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install -q openpyxl rarfile
-      - run: python -u cork.py
+      - run: python -u history.py
