@@ -67,7 +67,7 @@ def test(p,j):
     return e,pc,ok,min(left,right),slack
 assert test([(x,x*x) for x in range(5)],2)[4]==0
 assert test([(0,0),(1,1),(2,3.5),(3,5),(4,8)],2)[4]>0
-for i in range(2):
+for i in (range(2) if __name__=='__main__' else []):
     curves=list(profiles(i))
     by=[[test(p,j) for j in range(2,len(p)-2)] for p in curves if len(p)>=5]
     ev=[v for g in by for v in g]

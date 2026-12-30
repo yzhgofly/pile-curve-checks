@@ -11,4 +11,6 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install --quiet openpyxl xlrd rarfile
-      - run: python rule.py && python -u field.py
+      - run: python rule.py && python -u score.py
+      - run: python -u field.py
+        if: always()
