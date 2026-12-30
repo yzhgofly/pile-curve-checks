@@ -1,0 +1,14 @@
+name: transfer
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  cork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install -q openpyxl rarfile
+      - run: python -u cork.py
