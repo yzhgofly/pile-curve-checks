@@ -24,10 +24,20 @@ def profiles(i):
             continue
         counts['sheets']+=1
         p=None
+        if not i:
+            try: key=[norm(v) for v in h[2]].index('id')
+            except ValueError:
+                counts['missing_id_header']+=1
+                continue
+        else:key=63
+        old=None
         for row in rows:
-            if row[d] is not None:
+            if row[d] is not None and (row[key] is None or norm(row[key])==old) and p and isinstance(row[q],(int,float)) and row[q]>p[-1][0] and norm(row[d]) in ('c','compression'):
+                counts['continued']+=1
+            elif row[d] is not None:
                 if p:yield p
                 p=None
+                old=norm(row[key])
                 if norm(row[d]) in ('c','compression'):
                     counts['compression_markers']+=1
                     p=[]
@@ -67,3 +77,5 @@ for i in range(2):
     print('curves with compatible windows; equal curve coverage',sum(any(v[2] for v in g) for g in by),mean(mean(v[4]<1e-8 for v in g if v[2]) for g in by if any(v[2] for v in g)))
     print('scenario counts at 0.05 0.1 0.2 mm on compatible subset',*[sum(v[4]<=u for v in elig) for u in (.05,.1,.2)])
     print('median nominal width',median(v[3] for v in elig))
+    print('PCHIP lower MAE count',sum(sum(abs(v[1]) for v in g)<sum(abs(v[0]) for v in g) for g in by))
+    print('medians of per-segment MAE',*[median(mean(abs(v[z]) for v in g) for g in by) for z in (0,1)])
