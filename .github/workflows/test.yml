@@ -11,4 +11,7 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install --quiet openpyxl xlrd rarfile
-      - run: python -u channels.py
+      - run: pip install -q scipy
+      - run: python rule.py && python tight.py
+      - run: python -u validate.py
+        if: always()
