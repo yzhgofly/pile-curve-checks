@@ -59,6 +59,8 @@ def run(seen):
     summary('precast',precast)
     summary('other',others)
     summary('all',precast+others)
+    from noise import noise
+    noise(precast+others)
     for params,curves in allsets.items():
         if params==(60,0):report('PORT',curves,True)
         else:
