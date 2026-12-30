@@ -20,6 +20,9 @@ def parse(t,events):
         except ValueError:continue
     return max(opts,key=lambda x:x[0])[1:] if opts else ([],[])
 def run(seen):
+    from groups import summary
+    precast=[]
+    others=[]
     a=data()
     allsets=collections.defaultdict(list)
     for k in a.namelist():
@@ -49,7 +52,13 @@ def run(seen):
                 p.append((q,s))
             if (width,keep)==(60,0):print('run',pid,len(p),sum(y[1]>x[1] for x,y in zip(p,p[1:])),key(p) in seen)
             if len(p)<5 or 'bis' in pid or key(p) in seen:continue
+            if pid=='P10':p=[(x,-y) for x,y in p]
+            if (width,keep)==(60,0):
+                (precast if pid in ['P02','P09','P10'] else others).append(p)
             if key(p) not in [key(x) for x in allsets[width,keep]]:allsets[width,keep].append(p)
+    summary('precast',precast)
+    summary('other',others)
+    summary('all',precast+others)
     for params,curves in allsets.items():
         if params==(60,0):report('PORT',curves,True)
         else:
