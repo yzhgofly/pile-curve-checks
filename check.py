@@ -1,13 +1,16 @@
 from audit import *
 from statistics import mean,median
 from math import isfinite
-def profiles(i):
+def profiles(i,clean=False):
     a=download(i)
     counts=collections.Counter()
     for k in a.namelist():
         if not k.lower().endswith('.xlsx'):continue
         with zipfile.ZipFile(io.BytesIO(a.read(k))) as inner:
             content=b' '.join(inner.read(f).lower() for f in inner.namelist() if f=='xl/sharedStrings.xml' or f.startswith('xl/worksheets/sheet'))
+            if clean and not i and any(v in content for v in (b'ireland',b'cork')):
+                counts['excluded_location']+=1
+                continue
             for label in (b'duffy',b'amaliahaven',b'rotterdam'):
                 if label in content:counts[label.decode()]+=1
         w=load_workbook(io.BytesIO(a.read(k)),read_only=True,data_only=True)

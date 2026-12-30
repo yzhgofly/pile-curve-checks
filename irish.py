@@ -4,14 +4,24 @@ from score import key
 def curves(seen):
     stat=collections.Counter()
     res=[]
-    for site,t in enumerate(cork(),1):
+    w=cork()
+    with zipfile.ZipFile('/tmp/ireland.zip') as z:
+        b=next(z.read(k) for k in z.namelist() if k.endswith('AI.xlsx'))
+        assert hashlib.sha256(b).hexdigest()=='9bc595181f481e35c4f757125d434c2f7cb2e9e45e66574a3e32e5c7939b4491'
+        meta={r[0]:r for r in load_workbook(io.BytesIO(b),read_only=True,data_only=True).active.values if isinstance(r[0],int) and 1<=r[0]<=83}
+    print('direction check',len(meta),[j for j,r in meta.items() if not isinstance(r[11],(float,int)) or r[11]<=0])
+    for site,t in enumerate(w,1):
         H=list(t.values)
-        if site==19:continue
+        if site in (1,19):continue
+        import re
+        case=int(re.search('[0-9]+',t.title).group())-1
         for j,row in enumerate(H):
             for c,x in enumerate(row):
                 if str(x).strip()!='Load (kN)':continue
                 if site==32 and c!=0:continue
                 if site==8 and c in (4,12):continue
+                case+=1
+                if case not in meta or not isinstance(meta[case][11],(int,float)) or meta[case][11]<=0:continue
                 s=c+(2 if site==8 else 1)
                 assert 'mm' in row[s]
                 p=[]
