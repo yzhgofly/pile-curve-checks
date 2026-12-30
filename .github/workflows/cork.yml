@@ -11,4 +11,4 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install -q openpyxl rarfile scikit-learn
-      - run: python -u transfer.py
+      - run: python -u monocheck.py && python -u transfer.py

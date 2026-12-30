@@ -1,7 +1,7 @@
 from cork import *
 from math import isfinite
 from score import key
-def curves(seen):
+def curves(seen,precast=False):
     stat=collections.Counter()
     res=[]
     w=cork()
@@ -15,12 +15,15 @@ def curves(seen):
         if site in (1,19):continue
         import re
         case=int(re.search('[0-9]+',t.title).group())-1
+        kind=''
         for j,row in enumerate(H):
             for c,x in enumerate(row):
                 if str(x).strip()!='Load (kN)':continue
                 if site==32 and c!=0:continue
                 if site==8 and c in (4,12):continue
                 case+=1
+                if case in meta and str(meta[case][4]).strip().lower()!='as above':kind=str(meta[case][4]).lower()
+                if precast and 'precast' not in kind:continue
                 if case not in meta or not isinstance(meta[case][11],(int,float)) or meta[case][11]<=0:continue
                 s=c+(2 if site==8 else 1)
                 assert 'mm' in row[s]

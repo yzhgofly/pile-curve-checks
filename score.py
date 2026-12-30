@@ -42,7 +42,7 @@ def top(V,j,k):
     pivot=sorted((v[j] for v in V),reverse=True)[k-1]
     high=[v for v in V if v[j]>pivot]
     tied=[v for v in V if v[j]==pivot]
-    return sum(v[0]>.5 for v in high)+(k-len(high))*mean(v[0]>.5 for v in tied)
+    return sum(int(v[0]>.5) for v in high)+(k-len(high))*mean(int(v[0]>.5) for v in tied)
 def dev():
     seen=set()
     for i in range(2):

@@ -10,6 +10,7 @@ def run():
             seen.add(key(p))
             g.append((len(g),p))
         dev.append(g)
+    precast=curves(seen.copy(),True)
     external=curves(seen)
     for T in [.5,.25,1.]:
         a,b,c=[np.array(list(records(s,T))) for s in (*dev,external)]
@@ -19,6 +20,9 @@ def run():
         pred=fit(np.concatenate((a,b)),T)
         W=results('CORK',c,pred,T)
         if T==.5:
+            from sitecheck import checksites
+            checksites(W)
+            if precast:results('precast',np.array(list(records(precast,T))),pred,T)
             for desc,sel in [('omit_largest',W[:,10]!=33),('modern',W[:,10]>=20),('first_site_curve_not_assumed',W[:,10]<20)]:
                 sub=W[sel]
                 print(desc,len(sub),int(sub[:,0].sum()),conf(sub[:,0],sub[:,7]>T),[round(float(top(sub,j,round(len(sub)*.5))),3) for j in (1,2,3,4,5,7,14)])
