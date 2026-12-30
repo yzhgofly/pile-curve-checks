@@ -1,5 +1,6 @@
 from channels import *
 from score import *
+from math import isfinite
 from datetime import datetime
 from bisect import bisect_left,bisect_right
 def stamp(x,order):
