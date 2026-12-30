@@ -22,6 +22,8 @@ def run():
         if T==.5:
             from sitecheck import checksites
             checksites(W)
+            from robust6 import diagnostic
+            diagnostic(W,external)
             if precast:results('precast',np.array(list(records(precast,T))),pred,T)
             for desc,sel in [('omit_largest',W[:,10]!=33),('modern',W[:,10]>=20),('first_site_curve_not_assumed',W[:,10]<20)]:
                 sub=W[sel]
