@@ -16,6 +16,9 @@ def diagnostic(W,external):
                 miss+=(not review) and abs(L-y[2])>.5
         print('weak stress d n incompatible flag miss',d,n,contradict,flag,miss)
     groups=[W[W[:,10]==s] for s in sorted(set(W[:,10]))]
+    print('expected half quota by site',sum(len(g)/2 for g in groups),[round(float(sum((top(g,j,len(g)//2)+top(g,j,(len(g)+1)//2))/2 for g in groups)),3) for j in [1,2,3,4,5,7,14]])
+    for j in [1,2,3,4,5,7,14]:
+        print('same total alternate site assignment',j,[sum(top(g,j,len(g)//2+(len(g)%2 if n%2==side else 0)) for n,g in enumerate([x for x in groups if len(x)%2]))+sum(top(g,j,len(g)//2) for g in groups if not len(g)%2) for side in [0,1]])
     rng=np.random.default_rng(9001)
     A=[]
     for _ in range(2000):
