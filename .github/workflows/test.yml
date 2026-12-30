@@ -11,4 +11,4 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install --quiet openpyxl xlrd rarfile
-      - run: python rule.py && python -u external.py
+      - run: python rule.py && python -u inspect_cy.py
